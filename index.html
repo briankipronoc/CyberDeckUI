@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cyberdeck OS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+<link rel="stylesheet" href="css/main.css">
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "var(--primary)",
+                        "background-dark": "var(--bg-dark)",
+                        magenta: "var(--magenta)",
+                        "neon-green": "#39ff14",
+                        purple: "var(--purple)",
+                    },
+                    fontFamily: {
+                        display: ["Space Grotesk", "sans-serif"],
+                    },
+                    transitionTimingFunction: {
+                        'cyber-ease': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+                },
+            },
+        };
+    </script>
+</head>
+<body class="font-display text-white relative opacity-0 page-transition">
+<div class="absolute inset-0 circuit-bg z-0 opacity-50"></div>
+<div class="absolute inset-0 bg-background-dark/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-primary glow" id="sleep-mode-overlay" style="display: none;">
+<div class="text-5xl font-bold flicker">SYSTEM IN STANDBY</div>
+<div class="text-xl mt-4 font-mono">Move mouse or press any key to resume</div>
+</div>
+<div class="flex">
+<aside class="fixed top-0 left-0 h-screen w-20 bg-black/30 backdrop-blur-lg border-r border-primary/20 flex flex-col items-center py-8 space-y-6 z-40 transition-colors duration-500">
+<a class="group relative p-3 rounded-lg text-primary/70 hover:text-primary hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(var(--primary),0.5)] transition-all duration-300" href="#dashboard" title="Dashboard" data-route="#dashboard">
+<span class="material-symbols-outlined text-3xl">dashboard</span>
+</a>
+<a class="group relative p-3 rounded-lg text-primary/70 hover:text-primary hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(var(--primary),0.5)] transition-all duration-300" href="#terminal" title="Terminal">
+<span class="material-symbols-outlined text-3xl">terminal</span>
+</a>
+<a class="group relative p-3 rounded-lg text-primary/70 hover:text-primary hover:bg-primary/20 hover:shadow-[0_0_15px_rgba(var(--primary),0.5)] transition-all duration-300" href="#system-control" title="System Control">
+<span class="material-symbols-outlined text-3xl">memory</span>
+</a>
+<div class="mt-auto flex flex-col items-center space-y-4">
+<p class="text-xs text-primary/60 tracking-widest" style="writing-mode: vertical-rl;">MODES</p>
+<button class="p-2 rounded-full border-2 border-primary bg-primary/20" id="mode-normal" title="Normal Mode">
+<span class="material-symbols-outlined text-primary text-xl">shield</span>
+</button>
+<button class="p-2 rounded-full border-2 border-purple/50" id="mode-stealth" title="Stealth Mode">
+<span class="material-symbols-outlined text-purple/70 text-xl">visibility_off</span>
+</button>
+<button class="p-2 rounded-full border-2 border-[orangered]/50" id="mode-combat" title="Combat Mode">
+<span class="material-symbols-outlined text-[orangered]/70 text-xl">local_fire_department</span>
+</button>
+</div><a class="group relative mt-auto p-3 rounded-lg text-magenta/70 hover:text-magenta hover:bg-magenta/20 hover:shadow-[0_0_15px_rgba(var(--magenta),0.5)] transition-all duration-300" href="#" id="power-off-btn" title="Power Off">
+<span class="material-symbols-outlined text-3xl">power_settings_new</span>
+</a>
+</aside>
+<div class="relative z-10 flex h-auto min-h-screen w-full flex-col ml-20">
+<div class="flex h-full grow flex-col">
+<div class="px-4 md:px-6 lg:px-10 flex flex-1 justify-center py-5">
+<div id="main-content" class="flex flex-col max-w-7xl flex-1">
+<!-- Content will be loaded here by router.js -->
+<div class="flex items-center justify-center h-full">
+    <p class="text-primary text-2xl animate-pulse">Loading Interface...</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@google/generative-ai/dist/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script type="module">
+        // Import core application functions and state
+        import { state, saveState, loadState, updateClock, playSound, setOperatingMode,
+                 resetSleepTimer, speak, getAiResponse, addLogMessage, renderLog, initAI,
+                 createChart, updateChartData, updateChartTheme, updateAICore, initGlobalListeners } from './app.js';
+
+        // Expose global app functions for dynamically loaded page scripts
+        // This is a common pattern for SPA frameworks that load scripts via innerHTML
+        window.app = {
+            state, saveState, loadState, updateClock, playSound, setOperatingMode, initAI,
+            resetSleepTimer, speak, getAiResponse, addLogMessage,
+            createChart, updateChartData, updateChartTheme, updateAICore, renderLog
+        };
+
+        // --- Initial State (moved to app.js) ---
+        /* const state = {
+            mode: 'normal',
+            voiceSynthesis: true,
+            energy: {
+                reactor: 75,
+                aux: 50,
+                shields: 85
+            },
+            chatHistory: []
+        }; */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.body.classList.remove('opacity-0');
+            // Clock
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Interactivity & Sounds
+            initGlobalListeners(); // Setup global listeners from app.js
+
+            // General click/hover sounds for all interactive elements
+            document.querySelectorAll('a, button, input[type="range"]').forEach(el => {
+                el.addEventListener('click', () => playSound('click'));
+                el.addEventListener('mouseover', () => playSound('hover'));
+            });
+
+            // Power Off Button
+            document.getElementById('power-off-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                if(window.app && window.app.sleepSystem) window.app.sleepSystem();
+            });
+            resetSleepTimer();
+        });
+
+        // Use window.onload to ensure all external scripts (like Gemini SDK) are loaded
+        window.onload = () => {
+            // Poll until the Gemini SDK is ready, then initialize the AI
+            const checkGoogle = setInterval(() => {
+                if (window.google && window.google.generativeai) {
+                    clearInterval(checkGoogle);
+                    console.log("Gemini SDK loaded. Initializing AI Core...");
+                    initAI();
+                }
+            }, 100); // Check every 100ms
+        };
+    </script>
+    <script>
+        // --- Router Integration & Active State ---
+        function updateSidebarActiveState() {
+            const currentHash = window.location.hash || '#dashboard';
+            document.querySelectorAll('aside a[href^="#"]').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentHash) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('hashchange', updateSidebarActiveState);
+        // Initial call
+        updateSidebarActiveState();
+    </script>
+    <script src="router.js" defer></script>
+
+</body></html>

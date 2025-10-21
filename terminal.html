@@ -1,0 +1,50 @@
+<div class="layout-container flex h-full grow flex-col">
+<div class="px-4 sm:px-10 md:px-20 lg:px-40 flex flex-1 justify-center items-center py-5">
+<div class="layout-content-container flex flex-col w-full max-w-4xl flex-1 holographic-border p-6 rounded-lg bg-black/50 backdrop-blur-sm">
+<div class="bottom-corners"></div>
+<div class="flex-grow overflow-y-auto pr-4 h-96" id="terminal-log">
+<div class="space-y-3">
+<div class="typewriter">
+<p class="text-[#00FFFF] text-shadow-glow-cyan text-base font-normal leading-normal">[BOOT] Cyber Deck OS v.3.14 Initializing...</p>
+</div>
+<div class="typewriter" style="animation-delay: 1.5s;">
+<p class="text-[#00FFFF] text-shadow-glow-cyan text-base font-normal leading-normal">[BOOT] Memory check... OK</p>
+</div>
+<div class="typewriter" style="animation-delay: 3s;">
+<p class="text-[#BF00FF] text-shadow-glow-purple text-base font-normal leading-normal">[AI] Intelligence Core online. Welcome, Commander.</p>
+</div>
+<div class="typewriter" style="animation-delay: 4.5s;">
+<p class="text-[#00FFFF] text-shadow-glow-cyan text-base font-normal leading-normal">[LOG] System check complete. All systems nominal.</p>
+</div>
+<div class="typewriter" style="animation-delay: 6s;">
+<p class="text-[#BF00FF] text-shadow-glow-purple text-base font-normal leading-normal">[AI] I am ready for your command. You can also use voice commands.</p>
+</div>
+<div class="typewriter" style="animation-delay: 7.5s;">
+<p class="text-[#FF00FF] text-shadow-glow-magenta text-base font-bold leading-normal">[ALERT] Warning: Asteroid proximity detected.</p>
+</div>
+<div class="typewriter" style="animation-delay: 9s;">
+<p class="text-[#BF00FF] text-shadow-glow-purple text-base font-normal leading-normal">[AI] Analyzing vessel signature... Stand by.</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4 pt-4 border-t border-t-cyan-500/20 mt-4">
+<p class="text-[#00FFFF] text-shadow-glow-cyan text-xl font-medium leading-normal">&gt;</p>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-md text-[#00FFFF] focus:outline-none focus:ring-0 border-none bg-transparent placeholder:text-cyan-400/50 p-2 text-base font-normal leading-normal text-shadow-glow-cyan input-glow" id="command-input" placeholder="Enter command or speak..." value=""/>
+<button id="voice-command-btn" class="text-cyan-400 hover:text-cyan-200 hover:text-shadow-glow-cyan transition-all duration-300">
+<span class="material-symbols-outlined text-2xl">
+mic
+</span>
+</button>
+<div class="flex items-center space-x-2" id="diagnostics">
+<div class="w-8 h-2 bg-cyan-900 rounded-full overflow-hidden"><div class="h-full bg-cyan-400 rounded-full transition-all duration-500 animate-meter-pulse" style="width: 75%;"></div></div>
+<div class="w-8 h-2 bg-purple-900 rounded-full overflow-hidden"><div class="h-full bg-purple-400 rounded-full transition-all duration-500 animate-meter-pulse" style="width: 50%;"></div></div>
+<div class="w-8 h-2 bg-magenta-900 rounded-full overflow-hidden"><div class="h-full bg-pink-500 rounded-full transition-all duration-500 animate-meter-pulse" style="width: 25%;"></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script type="module">
+    import { initTerminalPage } from './js/terminal-page.js';
+    initTerminalPage();
+</script>
